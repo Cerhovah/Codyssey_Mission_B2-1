@@ -458,7 +458,7 @@ date,type,category,amount,memo,tags
 python -m budget_app import --from samples/import_sample.csv
 ```
 
-프로그램은 파일을 한 행씩 읽고 날짜·금액·종류·카테고리를 검사합니다. 검사를 통과한 행은 새 거래 번호를 붙여 저장합니다. 입력 오류가 있는 행은 건너뛰고 행 번호와 이유를 보여줍니다. 최종 결과의 `imported`는 저장 건수이고, `skipped`는 건너뛴 건수입니다.
+프로그램은 파일을 한 행씩 읽고 날짜·금액·종류·카테고리를 검사합니다. 검사를 통과한 행은 새 거래 번호를 붙여 저장합니다. 입력 오류가 있는 행은 건너뛰고 행 번호와 이유를 보여줍니다. 금액이 Python의 정수 변환 자릿수 제한을 넘을 때도 해당 행만 건너뛰고 다음 거래를 처리합니다. 최종 결과의 `imported`는 저장 건수이고, `skipped`는 건너뛴 건수입니다.
 
 ```mermaid
 flowchart TD

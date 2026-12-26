@@ -76,7 +76,11 @@ def parse_amount(value: str | int) -> int:
         shown = value.strip()
         if not _AMOUNT_RE.match(shown):
             raise ValidationError(f"금액은 양의 정수여야 합니다 (입력: {shown})", hint=AMOUNT_HINT)
-        number = int(shown)
+        try:
+            number = int(shown)
+        except ValueError:
+            # 숫자로만 이루어진 문자열도 Python의 정수 변환 한도를 넘을 수 있다.
+            raise ValidationError("금액의 자릿수가 너무 많습니다", hint=AMOUNT_HINT) from None
     if number <= 0:
         raise ValidationError(f"금액은 양의 정수여야 합니다 (입력: {shown})", hint=AMOUNT_HINT)
     return number
