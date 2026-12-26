@@ -49,6 +49,26 @@ class CliTestCase(unittest.TestCase):
 class RoundTripScenario(CliTestCase):
     """샘플 import → export → 빈 폴더에 import 하면 건수와 필드가 같다 (D19, D20, D41)."""
 
+    def test_import_skips_amount_over_digit_limit(self) -> None:
+        """정수 변환 한도를 넘는 금액은 건너뛰고 다음 거래에 첫 번호를 붙인다."""
+        limit = getattr(sys, "get_int_max_str_digits", lambda: 0)()
+        if not 0 < limit < csv.field_size_limit():
+            self.skipTest("CSV 필드 범위 안에서 정수 변환 한도를 재현할 수 없습니다")
+
+        source = self.tmp / "amount.csv"
+        source.write_text(
+            ",".join(HEADER) + "\n"
+            f"2024-01-10,expense,food,{'9' * (limit + 1)},,\n"
+            "2024-01-11,expense,food,1200,,\n",
+            encoding="utf-8",
+        )
+        ledger = self.tmp / "ledger"
+        code, lines, err = self.run_cli(ledger, "import", "--from", str(source))
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual(lines, ["[완료] imported=1, skipped=1", "  - 2행: 금액의 자릿수가 너무 많습니다"])
+        rows = build_services(ledger).transactions.list_recent(10)
+        self.assertEqual([(tx.id, tx.amount) for tx in rows], [("TX-000001", 1200)])
+
     def test_import_export_roundtrip(self) -> None:
         """CSV 가져오기·내보내기 뒤 다른 저장소에서도 거래 내용이 같은지 확인한다."""
         first = self.tmp / "first"
